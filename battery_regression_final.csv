@@ -1,0 +1,3 @@
+Seed,Completed,Collected,Total_Trash,Collection_Rate,Unloads,Visited_Cells,Total_Reachable,Coverage,Time_1x_sec,Within_600_sec,Charge_Cycles,Resumed_Cycles,Battery_Returns,Minimum_Battery,Final_Battery,Charging_Time_1x_sec,Shutdown,Error
+1,True,20,22,90.91,4,416,416,100.0,415.38,True,3,3,3,23.431,44.264,95.04,False,
+10,True,24,27,88.89,5,416,416,100.0,471.47,True,4,4,4,28.681,47.222,111.3,False,

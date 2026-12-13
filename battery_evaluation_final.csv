@@ -1,0 +1,11 @@
+Seed,Completed,Collected,Total_Trash,Collection_Rate,Unloads,Visited_Cells,Total_Reachable,Coverage,Time_1x_sec,Within_600_sec,Charge_Cycles,Resumed_Cycles,Battery_Returns,Minimum_Battery,Final_Battery,Charging_Time_1x_sec,Shutdown,Error
+1,True,20,22,90.91,4,416,416,100.0,415.38,True,3,3,3,23.431,44.264,95.04,False,
+2,True,24,32,75.0,5,416,416,100.0,520.8,True,4,4,4,11.639,48.583,125.2,False,
+3,True,29,36,80.56,6,416,416,100.0,572.52,True,5,5,5,31.5,60.653,143.26,False,
+4,True,31,32,96.88,6,416,416,100.0,732.3,False,6,6,6,9.458,99.833,199.66,False,
+6,True,23,25,92.0,4,416,416,100.0,381.83,True,3,3,3,19.153,56.861,90.01,False,
+7,True,24,27,88.89,7,416,416,100.0,601.42,False,5,5,5,23.319,54.333,149.07,False,
+8,True,20,20,100.0,4,416,416,100.0,370.13,True,3,3,3,31.222,51.444,85.05,False,
+9,True,23,24,95.83,3,416,416,100.0,392.22,True,3,3,3,28.681,60.097,93.9,False,
+10,True,24,27,88.89,5,416,416,100.0,471.47,True,4,4,4,28.681,47.222,111.3,False,
+11,True,17,23,73.91,5,416,416,100.0,493.63,True,4,4,4,26.028,57.097,120.57,False,
