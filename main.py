@@ -174,6 +174,7 @@ class Demo:
 
         self.visited = set()
         self.status = "STARTING"
+        self.status_seconds = {}  # status text -> seconds (at 1x speed) the robot spent in it
         self.unloading_timer = 0.0  # Pause briefly to show unloading in the demo
         self.simulated_seconds = 5 * 60 * 60  # Start each run at 5:00 AM
         self.traffic = TrafficSystem(SCENE)
@@ -227,35 +228,72 @@ class Demo:
         timestamp = f"[{hour_12}:{minute:02d} {period}]"
         self.event_log.append(f"{timestamp} {message}")
 
+    # First 10 columns match final_evaluation.csv (written by evaluate.py); the rest are extras.
+    METRICS_COLUMNS = [
+        "Seed",
+        "Completed",
+        "Collected",
+        "Total Trash",
+        "Collection Rate (%)",
+        "Unloads",
+        "Visited Cells",
+        "Total Reachable",
+        "Coverage (%)",
+        "Time (1x sec)",
+        # --- extra detail (after the shared columns, so the first 10 still line up) ---
+        "Handoffs",
+        "Battery Returns",
+        "Shutdown",
+        "Light Wait (1x sec)",
+        "Pedestrian Yield (1x sec)",
+    ]
+
     def export_metrics(self, filename="simulation_metrics.csv"):
         """Export final run metrics to a CSV file."""
 
-        file_exists = os.path.isfile(filename)
+        collected = self.collector.collected_count
+        total = self.total_trash
+        visited = len(self.visited)
+        reachable = len(self.reachable)
+
+        row = [
+            self.current_seed,
+            self.completion_logged,
+            collected,
+            total,
+            round(100 * collected / total, 2) if total else 0,
+            self.collector.unloads,
+            visited,
+            reachable,
+            round(100 * visited / reachable, 2) if reachable else 0,
+            round(self.equivalent_1x_seconds, 2),
+            self.handoff.total_handoffs,
+            self.battery_return_count,
+            self.battery_shutdown,
+            round(self.status_seconds.get("WAITING FOR GREEN LIGHT", 0.0), 2),
+            round(self.status_seconds.get("YIELDING TO PEDESTRIAN", 0.0), 2),
+        ]
 
         try:
+            # An older file with the previous 7-column header would misalign the new rows,
+            # so set it aside instead of appending to it or overwriting it.
+            if os.path.isfile(filename):
+                with open(filename, newline='') as f:
+                    header = next(csv.reader(f), [])
+                if header != self.METRICS_COLUMNS:
+                    legacy = f"{os.path.splitext(filename)[0]}_old_format.csv"
+                    os.replace(filename, legacy)
+                    self.log_event(f"Old-format metrics moved to {legacy}")
+
+            file_exists = os.path.isfile(filename)
+
             with open(filename, mode='a', newline='') as f:
                 writer = csv.writer(f)
 
                 if not file_exists:
-                    writer.writerow([
-                        "Seed",
-                        "Collected",
-                        "Total Trash",
-                        "Unloads",
-                        "Visited Cells",
-                        "Total Reachable",
-                        "Time (1x sec)"
-                    ])
+                    writer.writerow(self.METRICS_COLUMNS)
 
-                writer.writerow([
-                    self.current_seed,
-                    self.collector.collected_count,
-                    self.total_trash,
-                    self.collector.unloads,
-                    len(self.visited),
-                    len(self.reachable),
-                    round(self.equivalent_1x_seconds, 1)
-                ])
+                writer.writerow(row)
 
             self.log_event(f"Metrics exported to {filename}")
 
@@ -308,6 +346,9 @@ class Demo:
     def _update_step(self, effective_dt):
         # Accumulate time normalized to 1x speed (dt * time_scale)
         self.equivalent_1x_seconds += effective_dt
+        self.status_seconds[self.status] = (
+            self.status_seconds.get(self.status, 0.0) + effective_dt
+        )
 
         # Battery consumption follows the accelerated city clock.
         battery_dt = effective_dt * CLOCK_SPEED
